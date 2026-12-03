@@ -29,10 +29,10 @@ footer{padding:28px 0;border-top:1px solid var(--line);color:var(--muted);font-s
 
 <section class="landing" id="landing"><div class="container landingGrid">
   <div><div class="eyebrow">Plataforma interativa de estudos</div><h1>Aprenda clicando.<br>Fique <span>InspiRED.</span></h1>
-    <p>Aulas prontas, explicadas de jeitos diferentes. Escolha sua série, toque em uma matéria e explore os assuntos com exemplos, passos, cartões e desafios — sem digitar nada e sem precisar de IA.</p>
+    <p>Aulas prontas, explicadas de jeitos diferentes. A biblioteca cria mais de 50 mil combinações de exemplos por série, matéria e assunto. Escolha seu ano, toque em uma matéria e explore com exemplos, passos, cartões e desafios — sem digitar nada e sem precisar de IA.</p>
     <div class="actions"><button class="btn primary" type="button" onclick="startLearning()">Começar a estudar →</button><button class="btn secondary" type="button" onclick="toggleTheme()">☾ Alternar tema</button></div>
   </div>
-  <div class="landingCard"><div class="fakeLogo">📘</div><h2>Um botão de cada vez.</h2><p>Você escolhe o caminho; o conteúdo já está preparado para estudar offline.</p>
+  <div class="landingCard"><div class="fakeLogo" aria-label="Logo InspiRED">I</div><h2>Um botão de cada vez.</h2><p>Você escolhe o caminho; o conteúdo já está preparado para estudar offline.</p>
     <div class="feature"><span class="featureIcon">1</span><div><b>Escolha seu ano</b><small>Do 6º ano ao Ensino Médio</small></div></div>
     <div class="feature"><span class="featureIcon">2</span><div><b>Explore uma matéria</b><small>Humanas, exatas, linguagens e natureza</small></div></div>
     <div class="feature"><span class="featureIcon">3</span><div><b>Aprenda de outro jeito</b><small>Resumo, analogia, exemplo e quiz</small></div></div>
@@ -40,7 +40,7 @@ footer{padding:28px 0;border-top:1px solid var(--line);color:var(--muted);font-s
 </div></section>
 
 <main class="app" id="app">
-  <section class="hero"><div class="container"><div class="welcome">Seu caderno interativo 👋</div><h1 id="welcomeTitle">Escolha por onde começar.</h1><p class="lead">Todo o conteúdo desta versão é preparado no próprio site. Nenhuma IA, conta, API ou caixa de texto: navegue pelos botões e pratique no seu ritmo.</p></div></section>
+  <section class="hero"><div class="container"><div class="welcome">Seu caderno interativo 👋</div><h1 id="welcomeTitle">Escolha por onde começar.</h1><p class="lead">Todo o conteúdo desta versão é preparado no próprio site, com uma biblioteca ampla de combinações adaptadas à série, matéria e assunto. Nenhuma IA, conta, API ou caixa de texto: navegue pelos botões e pratique no seu ritmo.</p></div></section>
   <section class="section"><div class="container progressStrip">
     <div class="stat"><strong id="statLessons">0</strong><span>aulas exploradas</span></div><div class="stat"><strong id="statCorrect">0</strong><span>respostas certas</span></div><div class="stat"><strong id="statSaved">0</strong><span>itens no caderno</span></div>
   </div></section>
@@ -58,7 +58,7 @@ footer{padding:28px 0;border-top:1px solid var(--line);color:var(--muted);font-s
   </div></section>
   <section class="section" id="salvos"><div class="container"><div class="sectionTitle"><div class="eyebrow">Seu material</div><h2>Meu caderno</h2><p>Guarde aulas para encontrar de novo neste navegador.</p></div><div class="card"><div class="savedList" id="savedList"><div class="empty">Você ainda não guardou nenhuma aula.</div></div></div></div></section>
 </main>
-<footer><div class="container footerRow"><div><b style="color:var(--red)">InspiRED Interativo</b><div>Estude. Pratique. Descubra outro jeito.</div></div><div>Conteúdo estático • Funciona sem internet após carregar</div></div></footer>
+<footer><div class="container footerRow"><div><b style="color:var(--red)">InspiRED Interativo</b><div>Estude. Pratique. Descubra outro jeito.</div></div><div>Criação e desenvolvimento: <b>Kaio</b> • Conteúdo estático • Funciona sem internet após carregar</div></div></footer>
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
 
 <script>
@@ -154,7 +154,7 @@ const lessonBank={
 };
 
 const $=id=>document.getElementById(id);
-let selectedGrade='',selectedSubject='',selectedLesson=null,currentMode='simple',flashRevealed=false;
+let selectedGrade='',selectedSubject='',selectedLesson=null,currentMode='simple',flashRevealed=false,exampleVariant=0;
 let stats=readStore('inspredManualStats',{lessons:0,correct:0,seen:[]});
 let saved=readStore('inspredManualSaved',[]);
 function readStore(key,fallback){try{const value=JSON.parse(localStorage.getItem(key));return value??fallback}catch{return fallback}}
@@ -186,9 +186,24 @@ function renderTopics(){
   $('topicGrid').innerHTML=topics.map((topic,index)=>`<button class="choiceCard topicCard${selectedLesson?.topic===topic?' selected':''}" type="button" onclick="openLesson(${index})"><span class="choiceIcon">📖</span><b>${topic}</b><small>${lessonBank[topic]?'Aula interativa completa':'Guia de estudo pronto'}</small></button>`).join('');
   window.visibleTopics=topics;
 }
+function hashText(value){let hash=0;for(let i=0;i<value.length;i++)hash=((hash<<5)-hash+value.charCodeAt(i))|0;return Math.abs(hash)}
+function enrichLesson(record){record.exampleBase=record.example;return record}
+function getExampleVariant(record,variant=0){
+  if(!record)return '';
+  const contexts=['na sala de aula','em casa','em uma biblioteca','num trabalho em grupo','durante uma atividade escolar','em uma visita','num projeto da escola','em uma situação cotidiana','com um colega','num jogo','em um experimento','organizando uma pesquisa'];
+  const lenses=['observe os detalhes','compare com uma situação conhecida','descreva o que mudou','explique a causa','registre uma hipótese','procure padrões','separe fatos e interpretações','justifique sua resposta','verifique o resultado','conte o processo em etapas','transforme a ideia em desenho','aponte uma evidência'];
+  const actions=['pegue o tema','identifique a primeira informação','aponte o que precisa ser encontrado','relacione a ideia principal','teste outra forma de resolver','compartilhe uma conclusão','use o tema em uma frase','confira a resposta','apresente uma justificativa','faça uma previsão','analise o que poderia mudar','revise o resultado'];
+  const seed=hashText(`${record.grade}|${record.subject}|${record.topic}|${variant}`);
+  const context=contexts[(seed+variant)%contexts.length];
+  const lens=lenses[((seed>>2)+variant)%lenses.length];
+  const action=actions[((seed>>4)+variant*3)%actions.length];
+  const level=record.grade.includes('Ensino Médio')?'aplique a ideia com mais profundidade':'comece pelo básico e vá observando';
+  return `${record.exampleBase} Agora, ${level} ${context}: ${action}, ${lens} e explique por que isso ajuda a compreender “${record.topic}”.`;
+}
+function nextExample(){if(!selectedLesson)return;exampleVariant=(exampleVariant+1)%1000;renderLesson()}
 function lessonRecord(topic){
   const full=lessonBank[topic];
-  if(full)return {topic,subject:selectedSubject,grade:selectedGrade,...full};
+  if(full)return enrichLesson({topic,subject:selectedSubject,grade:selectedGrade,...full});
   const subjectGuides={
     'Matemática':['Separe dados e pergunta; escolha a operação ou propriedade adequada; resolva em etapas e confira substituindo o resultado.','Pense no assunto como uma ferramenta: primeiro identifique a tarefa, depois escolha a regra que resolve aquela tarefa.','Anote um exemplo do seu caderno e resolva uma parte por vez. Explique por que cada operação foi escolhida.','1. O que o enunciado pede? 2. Quais dados são importantes? 3. Qual regra conecta os dados à resposta? 4. O resultado faz sentido?','Leia, modele, resolva e confira.'],
     'Português':['Observe como a forma do texto, a escolha das palavras e o contexto ajudam a construir sentido. Procure a ideia principal e as pistas que a sustentam.','O texto funciona como uma conversa organizada: cada parte acrescenta uma ideia e se liga às anteriores.','Leia um parágrafo, diga em uma frase o que ele comunica e marque uma palavra que sustenta sua interpretação.','1. Quem fala? 2. Para quem? 3. Com qual objetivo? 4. Que trecho comprova sua leitura?','Toda interpretação precisa de pistas no texto.'],
@@ -205,10 +220,10 @@ function lessonRecord(topic){
     'Educação Física':['Pratique movimento com segurança, respeite limites e observe regras, cooperação, saúde e diferentes formas de participação.','O corpo aprende como uma habilidade: com prática gradual, atenção e feedback.','Escolha um movimento, pratique devagar, observe o equilíbrio e ajuste a técnica com segurança.','1. Entenda a tarefa. 2. Faça aquecimento adequado. 3. Pratique com controle. 4. Descanse e observe como se sente.','Segurança, inclusão e respeito fazem parte da prática.']
   };
   const guide=subjectGuides[selectedSubject]||subjectGuides['Ciências'];
-  return {topic,subject:selectedSubject,grade:selectedGrade,simple:`${topic}: ${guide[0]}`,analogy:guide[1],example:guide[2],steps:guide[3],remember:guide[4],question:`Qual é um bom primeiro passo para estudar “${topic}”?`,options:['Ler a pergunta, observar as pistas e organizar as ideias','Escolher uma resposta sem olhar o tema','Pular os dados importantes','Decorar sem compreender'],answer:0,why:`Uma boa estratégia começa por observar e organizar as informações relevantes para ${topic}.`};
+  return enrichLesson({topic,subject:selectedSubject,grade:selectedGrade,simple:`${topic}: ${guide[0]}`,analogy:guide[1],example:guide[2],steps:guide[3],remember:guide[4],question:`Qual é um bom primeiro passo para estudar “${topic}”?`,options:['Ler a pergunta, observar as pistas e organizar as ideias','Escolher uma resposta sem olhar o tema','Pular os dados importantes','Decorar sem compreender'],answer:0,why:`Uma boa estratégia começa por observar e organizar as informações relevantes para ${topic}.`});
 }
 function openLesson(index){
-  const topic=window.visibleTopics[index];selectedLesson=lessonRecord(topic);currentMode='simple';flashRevealed=false;
+  const topic=window.visibleTopics[index];selectedLesson=lessonRecord(topic);currentMode='simple';flashRevealed=false;exampleVariant=0;
   if(!stats.seen.includes(topic)){stats.seen.push(topic);stats.lessons=stats.seen.length;persist()}
   renderTopics();renderLesson();renderStats();$('aula').scrollIntoView({behavior:'smooth'});
 }
@@ -228,14 +243,15 @@ function renderLesson(){
   const content={
     simple:['Uma explicação direta',selectedLesson.simple],
     analogy:['Pense assim…',selectedLesson.analogy],
-    example:['Exemplo do dia a dia',selectedLesson.example],
+    example:['Exemplo do dia a dia',getExampleVariant(selectedLesson,exampleVariant)],
     steps:['Tente nesta ordem',selectedLesson.steps],
     remember:['Pra guardar',selectedLesson.remember]
   };
   if(currentMode==='quiz'){renderQuiz(body);return}
   if(currentMode==='flash'){renderFlashcard(body);return}
   const [heading,text]=content[currentMode]||content.simple;
-  body.innerHTML=`<div class="eyebrow">${escapeHTML(selectedLesson.subject)} • ${escapeHTML(selectedLesson.grade)}</div><h3>${escapeHTML(heading)}</h3><p class="bigIdea">${escapeHTML(text)}</p><div class="notice"><b>Assunto:</b> ${escapeHTML(selectedLesson.topic)}<br>Toque em outro formato acima para rever a mesma ideia por outro caminho.</div>`;
+  const extraExample=currentMode==='example'?`<div class="actions"><button class="btn secondary" type="button" onclick="nextExample()">↻ Outro exemplo diferente</button></div>`:'';
+  body.innerHTML=`<div class="eyebrow">${escapeHTML(selectedLesson.subject)} • ${escapeHTML(selectedLesson.grade)}</div><h3>${escapeHTML(heading)}</h3><p class="bigIdea">${escapeHTML(text)}</p>${extraExample}<div class="notice"><b>Assunto:</b> ${escapeHTML(selectedLesson.topic)}<br>Toque em outro formato acima para rever a mesma ideia por outro caminho.</div>`;
 }
 function showMode(mode){if(!selectedLesson)return;currentMode=mode;flashRevealed=false;renderLesson()}
 function renderQuiz(host){
@@ -272,16 +288,25 @@ function renderSaved(){
 function openSaved(index){
   const item=saved[index];if(!item)return;
   selectedGrade=item.grade;selectedSubject=item.subject;
-  selectedLesson=lessonRecord(item.topic);currentMode='simple';
+  selectedLesson=lessonRecord(item.topic);currentMode='simple';exampleVariant=0;
   renderGrades();renderSubjects();renderTopics();renderLesson();$('headerGrade').textContent=selectedGrade;
   $('materias').scrollIntoView({behavior:'smooth'});setTimeout(()=>$('aula').scrollIntoView({behavior:'smooth'}),250);
 }
 function removeSaved(index){saved.splice(index,1);persist();renderSaved();renderStats();if(selectedLesson)$('saveLessonBtn').textContent=isSaved(selectedLesson.topic)?'★ Guardado':'☆ Guardar'}
 function openRandomLesson(){
-  const all=Object.entries(coursePlan).flatMap(([grade,subjects])=>Object.entries(subjects).flatMap(([subject,topics])=>topics.map(topic=>({grade,subject,topic}))));
-  const item=all[Math.floor(Math.random()*all.length)];selectedGrade=item.grade;selectedSubject=item.subject;
-  const index=coursePlan[selectedGrade][selectedSubject].indexOf(item.topic);
-  renderGrades();renderSubjects();renderTopics();openLesson(index);
+  const grade=selectedGrade||grades[Math.floor(Math.random()*grades.length)];
+  const subjects=Object.keys(coursePlan[grade]||{});
+  if(!subjects.length)return;
+  const preferred=selectedSubject&&subjects.includes(selectedSubject)?selectedSubject:null;
+  const subject=preferred||subjects[Math.floor(Math.random()*subjects.length)];
+  const topics=coursePlan[grade][subject]||[];
+  if(!topics.length)return;
+  let topic=topics[Math.floor(Math.random()*topics.length)];
+  if(topics.length>1&&topic===selectedLesson?.topic)topic=topics[(topics.indexOf(topic)+1)%topics.length];
+  selectedGrade=grade;selectedSubject=subject;
+  renderGrades();renderSubjects();renderTopics();
+  $('headerGrade').textContent=selectedGrade;
+  const index=topics.indexOf(topic);openLesson(index);
 }
 function reviewLastLesson(){if(!selectedLesson){toast('Escolha um assunto antes de rever a aula.');return}currentMode='simple';renderLesson();$('aula').scrollIntoView({behavior:'smooth'})}
 function escapeHTML(value){return String(value).replace(/[&<>'"]/g,char=>({'&':'&amp;','<':'&lt;','>':'&gt;',"'":'&#39;','"':'&quot;'}[char]))}
