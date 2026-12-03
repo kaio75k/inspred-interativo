@@ -32,7 +32,7 @@ footer{padding:28px 0;border-top:1px solid var(--line);color:var(--muted);font-s
     <p>Aulas prontas, explicadas de jeitos diferentes. A biblioteca cria mais de 50 mil combinações de exemplos por série, matéria e assunto. Escolha seu ano, toque em uma matéria e explore com exemplos, passos, cartões e desafios — sem digitar nada e sem precisar de IA.</p>
     <div class="actions"><button class="btn primary" type="button" onclick="startLearning()">Começar a estudar →</button><button class="btn secondary" type="button" onclick="toggleTheme()">☾ Alternar tema</button></div>
   </div>
-  <div class="landingCard"><div class="fakeLogo" aria-label="Logo InspiRED">I</div><h2>Um botão de cada vez.</h2><p>Você escolhe o caminho; o conteúdo já está preparado para estudar offline.</p>
+  <div class="landingCard"><div class="fakeLogo" aria-label="Logo InspiRED">I</div><h2>Bem-vindo ao seu site de estudos.</h2><p>Aprenda no seu ritmo com aulas prontas, exercícios e explicações em vários formatos.</p>
     <div class="feature"><span class="featureIcon">1</span><div><b>Escolha seu ano</b><small>Do 6º ano ao Ensino Médio</small></div></div>
     <div class="feature"><span class="featureIcon">2</span><div><b>Explore uma matéria</b><small>Humanas, exatas, linguagens e natureza</small></div></div>
     <div class="feature"><span class="featureIcon">3</span><div><b>Aprenda de outro jeito</b><small>Resumo, analogia, exemplo e quiz</small></div></div>
@@ -40,7 +40,7 @@ footer{padding:28px 0;border-top:1px solid var(--line);color:var(--muted);font-s
 </div></section>
 
 <main class="app" id="app">
-  <section class="hero"><div class="container"><div class="welcome">Seu caderno interativo 👋</div><h1 id="welcomeTitle">Escolha por onde começar.</h1><p class="lead">Todo o conteúdo desta versão é preparado no próprio site, com uma biblioteca ampla de combinações adaptadas à série, matéria e assunto. Nenhuma IA, conta, API ou caixa de texto: navegue pelos botões e pratique no seu ritmo.</p></div></section>
+  <section class="hero"><div class="container"><div class="welcome">Bem-vindo ao InspiRED Interativo 👋</div><h1 id="welcomeTitle">Seu site de estudos está pronto.</h1><p class="lead">Este é um site completo de estudos: escolha sua série, uma matéria e um assunto para aprender por explicações, exemplos, passo a passo, cartões e desafios. Todo o conteúdo já está preparado aqui — sem IA, conta ou caixa de texto.</p></div></section>
   <section class="section"><div class="container progressStrip">
     <div class="stat"><strong id="statLessons">0</strong><span>aulas exploradas</span></div><div class="stat"><strong id="statCorrect">0</strong><span>respostas certas</span></div><div class="stat"><strong id="statSaved">0</strong><span>itens no caderno</span></div>
   </div></section>
@@ -294,19 +294,21 @@ function openSaved(index){
 }
 function removeSaved(index){saved.splice(index,1);persist();renderSaved();renderStats();if(selectedLesson)$('saveLessonBtn').textContent=isSaved(selectedLesson.topic)?'★ Guardado':'☆ Guardar'}
 function openRandomLesson(){
-  const grade=selectedGrade||grades[Math.floor(Math.random()*grades.length)];
+  if(!selectedGrade){toast('Escolha sua série antes de pedir uma aula surpresa.');return}
+  const grade=selectedGrade;
   const subjects=Object.keys(coursePlan[grade]||{});
   if(!subjects.length)return;
-  const preferred=selectedSubject&&subjects.includes(selectedSubject)?selectedSubject:null;
-  const subject=preferred||subjects[Math.floor(Math.random()*subjects.length)];
+  const subject=selectedSubject&&subjects.includes(selectedSubject)?selectedSubject:subjects[Math.floor(Math.random()*subjects.length)];
   const topics=coursePlan[grade][subject]||[];
   if(!topics.length)return;
   let topic=topics[Math.floor(Math.random()*topics.length)];
   if(topics.length>1&&topic===selectedLesson?.topic)topic=topics[(topics.indexOf(topic)+1)%topics.length];
-  selectedGrade=grade;selectedSubject=subject;
+  selectedGrade=grade;
+  selectedSubject=subject;
   renderGrades();renderSubjects();renderTopics();
-  $('headerGrade').textContent=selectedGrade;
-  const index=topics.indexOf(topic);openLesson(index);
+  $('headerGrade').textContent=grade;
+  const index=topics.indexOf(topic);
+  openLesson(index);
 }
 function reviewLastLesson(){if(!selectedLesson){toast('Escolha um assunto antes de rever a aula.');return}currentMode='simple';renderLesson();$('aula').scrollIntoView({behavior:'smooth'})}
 function escapeHTML(value){return String(value).replace(/[&<>'"]/g,char=>({'&':'&amp;','<':'&lt;','>':'&gt;',"'":'&#39;','"':'&quot;'}[char]))}
