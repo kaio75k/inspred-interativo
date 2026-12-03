@@ -2,6 +2,8 @@
 
 Uma versão de estudo por botões, com conteúdo pronto do 6º ano ao 3º ano do Ensino Médio. Não tem campo para escrever, login, IA ou chave de API: as aulas, exemplos, analogias e desafios ficam no próprio site e podem ser usados sem rede depois que a página carregar.
 
+**Acesse o site:** [InspiRED Interativo](https://kaio75k.github.io/inspred-interativo/)
+
 ## O que tem
 
 - Catálogo de matérias e assuntos por série.
@@ -16,6 +18,6 @@ Uma versão de estudo por botões, com conteúdo pronto do 6º ano ao 3º ano do
 1. Crie um repositório público chamado `inspred-interativo`.
 2. Envie os arquivos desta pasta para a branch `main`.
 3. No GitHub, abra **Settings → Pages**, escolha **Deploy from a branch**, selecione `main` e a pasta `/ (root)`, e salve.
-4. O endereço será `https://kaio75k.github.io/inspred-interativo/`.
+4. O endereço publicado é [kaio75k.github.io/inspred-interativo](https://kaio75k.github.io/inspred-interativo/).
 
 O site é estático e não precisa de configuração de servidor. O conteúdo é uma base de estudo geral; confira o currículo e os materiais usados pela sua escola.
